@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}{{ training.title }} — Фитнес-клуб{% endblock %}
+{% block content %}
+<p><a href="{% url 'training_list' %}">← К расписанию</a></p>
+<h1>{{ training.title }}</h1>
+<p>
+  Направление: {{ training.get_direction_display }}<br>
+  Тренер: {{ training.trainer_name }}<br>
+  Начало: {{ training.starts_at|date:"d.m.Y" }} в {{ training.starts_at|time:"H:i" }}<br>
+  Свободных мест: {% if training.free_slots %}{{ training.free_slots }}{% else %}Мест нет{% endif %}<br>
+  Активных записей: {{ training.active_count }}
+</p>
+
+{% if training.has_started %}
+  <p>Тренировка уже началась или прошла — запись закрыта.</p>
+{% elif not user.is_authenticated %}
+  <p><a href="{% url 'login' %}?next={{ request.path|urlencode }}">Войдите в аккаунт</a>, чтобы записаться на тренировку.</p>
+{% elif my_active_booking %}
+  <p>Вы записаны на эту тренировку. Отменить запись можно на странице <a href="{% url 'my_bookings' %}">«Мои записи»</a>.</p>
+{% else %}
+  <h2>Запись на тренировку</h2>
+  <form method="post" action="{% url 'training_book' training.pk %}">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button type="submit">Записаться</button>
+  </form>
+{% endif %}
+{% endblock %}

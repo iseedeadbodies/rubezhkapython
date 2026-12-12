@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}Расписание — Фитнес-клуб{% endblock %}
+{% block content %}
+<h1>Расписание тренировок</h1>
+
+<form method="get">
+  {{ filter_form.q.label_tag }} {{ filter_form.q }}
+  {{ filter_form.direction.label_tag }} {{ filter_form.direction }}
+  <button type="submit">Найти</button>
+  <a href="{% url 'training_list' %}">Сбросить</a>
+</form>
+
+<p>
+  {% if summary.total %}
+    Тренировок: <strong>{{ summary.total }}</strong> ·
+    свободных мест: <strong>{{ summary.slots_sum }}</strong> ·
+    в среднем на тренировку: <strong>{{ summary.slots_avg|floatformat:"-2" }}</strong> ·
+    минимум: <strong>{{ summary.slots_min }}</strong> ·
+    максимум: <strong>{{ summary.slots_max }}</strong>
+  {% else %}
+    Тренировки не найдены
+  {% endif %}
+</p>
+
+{% if trainings %}
+<table border="1">
+  <thead>
+    <tr><th>Название</th><th>Направление</th><th>Тренер</th><th>Дата</th><th>Время</th><th>Свободных мест</th><th>Активных записей</th></tr>
+  </thead>
+  <tbody>
+  {% for t in trainings %}
+    <tr>
+      <td><a href="{{ t.get_absolute_url }}">{{ t.title }}</a></td>
+      <td>{{ t.get_direction_display }}</td>
+      <td>{{ t.trainer_name }}</td>
+      <td>{{ t.starts_at|date:"d.m.Y" }}</td>
+      <td>{{ t.starts_at|time:"H:i" }}</td>
+      <td>{% if t.free_slots %}{{ t.free_slots }}{% else %}Мест нет{% endif %}</td>
+      <td>{{ t.active_count }}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endif %}
+{% endblock %}
